@@ -163,6 +163,7 @@ class SalesExecutiveRoleAccessTest extends TestCase
             'size' => ['4x8'],
             'size_type' => ['ft'],
             'custom_size' => ['4x8'],
+            'coil_type' => ['split'],
             'qty' => [100],
             'unit_price' => [150],
             'subTotal' => 15000,

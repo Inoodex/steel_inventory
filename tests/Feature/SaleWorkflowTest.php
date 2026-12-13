@@ -343,7 +343,33 @@ class SaleWorkflowTest extends TestCase
 
         $showResponse = $this->actingAs($this->admin)->get(route('sales.show', $item->order_id));
         $showResponse->assertStatus(200);
-        $showResponse->assertSee('Full Coil');
+        $showResponse->assertSee('আস্ত কয়েল ডেলিভারি');
+    }
+
+    public function test_sale_requires_coil_type_for_each_item(): void
+    {
+        $response = $this->actingAs($this->admin)
+            ->from(route('sales.create'))
+            ->post(route('sales.store'), [
+                'client_type'        => 'existing',
+                'existing_client_id' => $this->customer->id,
+                'warehouse_id'       => $this->warehouse->id,
+                'delivery_status'    => 'delivered',
+                'order_date'         => now()->toDateString(),
+                'coil_id'            => [$this->coil->id],
+                'lot_id'             => [$this->lot->id],
+                'custom_size'        => ['4x8 ft'],
+                // coil_type intentionally omitted: must be rejected
+                'qty'                => [10.000],
+                'unit_price'         => [95000.00],
+                'subTotal'           => 950000.00,
+                'grandTotal'         => 950000.00,
+                'advanced_payment'   => 950000.00,
+                'payment_method'     => 'cash',
+            ]);
+
+        $response->assertSessionHasErrors(['coil_type', 'coil_type.0']);
+        $this->assertDatabaseMissing('sales_items', ['coil_id' => $this->coil->id]);
     }
 }
 

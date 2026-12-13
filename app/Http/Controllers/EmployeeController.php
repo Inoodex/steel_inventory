@@ -40,9 +40,7 @@ class EmployeeController extends Controller
 
     public function show($id)
     {
-        $employee = Employee::with(['user', 'tadas' => function ($q) {
-            $q->latest();
-        }, 'salaries' => function ($q) {
+        $employee = Employee::with(['user', 'salaries' => function ($q) {
             $q->latest();
         }, 'dailyExpenses.category' => function ($q) {
             $q->latest();
@@ -54,9 +52,8 @@ class EmployeeController extends Controller
             $advanceExpenses = $employee->dailyExpenses->where('expense_category_id', $advanceCategory->id);
         }
         $totalAdvance = $advanceExpenses->sum('amount');
-        $totalTaDa = $employee->tadas->sum('total_bill');
 
-        return view('frontend.pages.employees.show', compact('employee', 'advanceExpenses', 'totalAdvance', 'totalTaDa'));
+        return view('frontend.pages.employees.show', compact('employee', 'advanceExpenses', 'totalAdvance'));
     }
 
     public function store(StoreEmployeeRequest $request)

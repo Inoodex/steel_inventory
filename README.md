@@ -1,66 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Steel Inventory — Ship Steel Coils & Plates ERP
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Industrial ERP and double-entry accounting system for steel mills, ship-breaking
+re-rollers, plate stockists, and retail steel outlets. Built on **Laravel 11**
+(PHP ^8.2) with MySQL, Blade + Bootstrap 5 frontend, mPDF reporting, and
+Spatie RBAC (Super Admin / Employee / Sales Executive).
 
-## About Laravel
+## Core modules
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Procurement** — Mill lots (`LOT-YYYYMMDD-####`), batch purchases with
+  proportional payment allocation, automatic coil registration, coil breakdown
+  on edit with sold-weight protection.
+- **Inventory** — Physical coil registry (`COIL-YYYYMMDD-####`) with fractional
+  `remaining_weight` tracking, opening-stock onboarding, warehouse/yard stock.
+- **Sales** — Lot/coil-picker sales builder with mandatory custom sizing,
+  per-line profit vs acquisition rate, delivery/labour/scale charges billed to
+  the invoice, vector PDF invoices.
+- **Purchase returns** — Return-to-vendor debit notes with in-stock weight
+  validation and `reduce_due` / `advance_credit` / cash / bank refund channels.
+- **Payments & advances** — FIFO due settlement with discount support,
+  customer/vendor advances, worker extra-charge payouts, balance transfers.
+- **Retail shops** — POS sales, streamlined shop intake, shop returns and
+  stock reports.
+- **Accounts** — 5-class chart of accounts, journal vouchers (`JV-…`) with
+  Storno reversal, general ledger, trial balance, P&L, balance sheet,
+  cash flow, fiscal-year closing, party ledgers.
+- **Reports** — All-in-one master transaction log, sales/purchase/lot/charges
+  reports (HTML + PDF/CSV).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Full deep-dive: see **[ABOUT.md](ABOUT.md)**. Audit history: **[AUDIT.md](AUDIT.md)**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup
 
-## Learning Laravel
+```bash
+composer install
+npm install
+cp .env.example .env        # defaults: DB_DATABASE=steel_inventory (MySQL, root, no password)
+php artisan key:generate
+php artisan migrate         # see rules below before running
+php artisan db:seed         # users, roles/permissions, chart of accounts
+npm run build
+php artisan serve           # http://127.0.0.1:8000 (or use Laragon)
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Run tests (SQLite in-memory, does not touch your MySQL database):
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+php vendor/bin/phpunit      # 119 tests
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Project rules (`.agents/AGENTS.md`)
 
-## Laravel Sponsors
+- **Never** run `migrate`, `migrate:fresh`, `migrate:rollback`, or `db:seed`
+  against a real database without explicit permission.
+- **Never** `git commit` / `git push` without explicit permission.
+- PDFs go through `App\Services\PdfService` (mPDF standard in `AGENTS.md`).
+- No breadcrumbs in views; table action dropdowns must use
+  `data-bs-popper-config='{"strategy":"fixed"}'`; modals live outside tables.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Access
 
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Public registration is disabled. Roles are seeded (`Super Admin`, `Employee`,
+`Sales Executive`); most routes are Super-Admin-only, Sales Executives land on
+the sales module, Employees get the employee dashboard.

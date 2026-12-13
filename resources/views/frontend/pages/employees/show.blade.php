@@ -157,20 +157,6 @@
         <div class="col-xl-3 col-md-6 col-12">
             <div class="card stat-card bg-white shadow-sm rounded-3 h-100 mb-0">
                 <div class="card-body d-flex align-items-center">
-                    <div class="avatar avatar-lg bg-info-light text-info rounded-circle me-3 d-flex align-items-center justify-content-center flex-shrink-0">
-                        <i class="fe fe-file-text fs-4"></i>
-                    </div>
-                    <div>
-                        <h6 class="text-muted fw-normal mb-1">Total TA/DA Claims</h6>
-                        <h4 class="mb-0 fw-bold text-dark">৳ {{ number_format($totalTaDa, 2) }}</h4>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 col-12">
-            <div class="card stat-card bg-white shadow-sm rounded-3 h-100 mb-0">
-                <div class="card-body d-flex align-items-center">
                     <div class="avatar avatar-lg bg-success-light text-success rounded-circle me-3 d-flex align-items-center justify-content-center flex-shrink-0">
                         <i class="fe fe-shield fs-4"></i>
                     </div>
@@ -199,13 +185,6 @@
                         <i class="fe fe-dollar-sign"></i>
                         <span>Advance Salary History</span>
                         <span class="badge bg-light text-dark rounded-pill border ms-1">{{ $advanceExpenses->count() }}</span>
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link d-flex align-items-center gap-2" id="tada-tab" data-bs-toggle="tab" data-bs-target="#tada" type="button" role="tab" aria-controls="tada" aria-selected="false">
-                        <i class="fe fe-briefcase"></i>
-                        <span>TA/DA Claims History</span>
-                        <span class="badge bg-light text-dark rounded-pill border ms-1">{{ $employee->tadas->count() }}</span>
                     </button>
                 </li>
             </ul>
@@ -313,52 +292,6 @@
                                     <tr>
                                         <td colspan="6" class="text-center py-4 text-muted">
                                             No advance salary receipts recorded for this employee.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- TAB 3: TA/DA CLAIMS HISTORY -->
-                <div class="tab-pane fade" id="tada" role="tabpanel" aria-labelledby="tada-tab">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light text-secondary fs-7 text-uppercase">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Date</th>
-                                    <th>Travel Title / Reason</th>
-                                    <th>Transport Fee</th>
-                                    <th>Food Allowance</th>
-                                    <th>Total Bill (৳)</th>
-                                    <th class="text-end">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($employee->tadas as $tada)
-                                    <tr>
-                                        <td class="text-muted fw-semibold">{{ $loop->iteration }}</td>
-                                        <td>{{ date('d M, Y', strtotime($tada->date ?? $tada->created_at)) }}</td>
-                                        <td class="fw-bold text-dark">{{ $tada->title ?? 'Official Travel' }}</td>
-                                        <td>৳ {{ number_format($tada->transport_fee ?? 0, 2) }}</td>
-                                        <td>৳ {{ number_format($tada->food_allowance ?? 0, 2) }}</td>
-                                        <td class="fw-bold text-dark">৳ {{ number_format($tada->total_bill ?? 0, 2) }}</td>
-                                        <td class="text-end">
-                                            @if($tada->status == 'approved')
-                                                <span class="badge badge-soft-success px-3 py-1 rounded-pill">Approved</span>
-                                            @elseif($tada->status == 'rejected')
-                                                <span class="badge badge-soft-danger px-3 py-1 rounded-pill">Rejected</span>
-                                            @else
-                                                <span class="badge badge-soft-primary px-3 py-1 rounded-pill">Pending</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center py-4 text-muted">
-                                            No TA/DA allowance claims recorded for this employee.
                                         </td>
                                     </tr>
                                 @endforelse

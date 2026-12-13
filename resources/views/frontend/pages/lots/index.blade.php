@@ -63,12 +63,22 @@
                 <h3 class="page-title fw-bold text-dark mb-1">Lot Management</h3>
                 <p class="text-muted small mb-0">Manage ship breaking procurement lots, intake specifications, and inventory sources</p>
             </div>
-            <!-- <div class="col-auto">
+            <div class="col-auto d-flex align-items-center gap-2 flex-wrap">
                 <a href="{{ route('lots.report') }}" class="btn btn-outline-primary px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2">
                     <i class="fe fe-pie-chart fs-6"></i>
                     <span>Profit &amp; Lifecycle Report</span>
                 </a>
-            </div> -->
+                <a href="{{ route('lots.report.pdf', array_filter([
+                    'vendor_id' => request('vendor_id'),
+                    'status' => request('status'),
+                    'search' => request('search'),
+                    'from_date' => request('from'),
+                    'to_date' => request('to'),
+                ])) }}" class="btn btn-outline-danger px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2" target="_blank">
+                    <i class="fe fe-download fs-6"></i>
+                    <span>Export PDF</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -234,6 +244,11 @@
                                                 <li>
                                                     <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="{{ route('lots.show', $lot->id) }}">
                                                                                                                 <span>View Summary</span>
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item py-2 d-flex align-items-center gap-2 text-danger" href="{{ route('lots.report.pdf', ['lot_id' => $lot->id]) }}" target="_blank">
+                                                        <span>Export PDF</span>
                                                     </a>
                                                 </li>
                                                 <li>

@@ -214,12 +214,13 @@
                             <input type="text" id="stock1" class="form-control form-control-sm border-light-subtle bg-white fw-bold text-primary" readonly placeholder="0.00 kg">
                         </div>
 
-                        <!-- 4. Coil Type (Full Coil / Split) -->
+                        <!-- 4. Coil Type (আস্ত কয়েল ডেলিভারি / শীট কাটিং ডেলিভারি) -->
                         <div class="col-lg-2 col-md-4 col-6">
-                            <label class="form-label small text-secondary fw-semibold mb-1">Coil Type</label>
-                            <select id="coil_type1" class="form-select form-select-sm border-light-subtle fw-semibold" onchange="handleCoilTypeChange()">
-                                <option value="split" selected>Split</option>
-                                <option value="full_coil">Full Coil</option>
+                            <label class="form-label small text-secondary fw-semibold mb-1">Coil Type <span class="text-danger">*</span></label>
+                            <select id="coil_type1" class="form-select form-select-sm border-light-subtle fw-semibold" onchange="handleCoilTypeChange()" required>
+                                <option value="" selected disabled>Select Coil Type</option>
+                                <option value="split">শীট কাটিং ডেলিভারি</option>
+                                <option value="full_coil">আস্ত কয়েল ডেলিভারি</option>
                             </select>
                         </div>
 
@@ -968,14 +969,20 @@ function addItem() {
     const rawStock = parseFloat($('#stock1').data('raw-stock')) || 0;
     const purchasePrice = parseFloat($('#purchase_price1').val()) || 0;
     const customSize = $('#custom_size1').val().trim();
-    const coilType = $('#coil_type1').val() || 'split';
+    const coilType = $('#coil_type1').val();
     const coilTypeBadge = coilType === 'full_coil'
-        ? '<span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1 fs-8">Full Coil</span>'
-        : '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-1 fs-8">Split</span>';
+        ? '<span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1 fs-8">আস্ত কয়েল ডেলিভারি</span>'
+        : '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-1 fs-8">শীট কাটিং ডেলিভারি</span>';
 
     if (!coilId) {
         alert('Please select a steel coil or piece first.');
         productSelect.focus();
+        return;
+    }
+
+    if (!coilType) {
+        alert('Please select Coil Type (আস্ত কয়েল ডেলিভারি or শীট কাটিং ডেলিভারি) for this item.');
+        $('#coil_type1').focus();
         return;
     }
 
@@ -1062,7 +1069,7 @@ function addItem() {
     // Reset builder inputs
     $('#qty1').val('');
     $('#total1').val('0.00');
-    $('#coil_type1').val('split');
+    $('#coil_type1').val('');
     $('#product1').val('').trigger('change');
 
     toggleSummarySection();

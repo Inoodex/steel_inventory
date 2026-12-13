@@ -1,22 +1,5 @@
 @extends('frontend.layouts.app')
 @section('content')
-    @if (session('taDaAdvance') !== null && session('taDaClaim') !== null)
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                // Auto-calculate with session data
-                calculateNetSalary({{ session('taDaAdvance') }}, {{ session('taDaClaim') }});
-
-                // Auto-select the previous selections
-                @if (session('selectedEmployee'))
-                    document.getElementById('employeeSelect').value = '{{ session('selectedEmployee') }}';
-                @endif
-
-                @if (session('selectedMonth'))
-                    document.getElementById('monthSelect').value = '{{ session('selectedMonth') }}';
-                @endif
-            });
-        </script>
-    @endif
 <div class="content container-fluid">
 
     <!-- Page Header -->
@@ -176,7 +159,6 @@
 
             if (employeeId && month) {
                 fetchAdvanceByMonth(employeeId, month);
-                fetchTaDaDataViaAjax(employeeId, month);
             }
         });
 
@@ -202,62 +184,22 @@
             .then(response => response.json())
             .then(data => {
                 $('#advanceInput').val(data.sum || 0);
-                // Also fetch TA/DA data
-                fetchTaDaDataViaAjax(employeeId, month);
             })
             .catch(err => {
                 console.error(err);
                 $('#advanceInput').val(0);
-                calculateNetSalary(0, 0);
+                calculateNetSalary();
             });
     }
 
-    // Fetch TA/DA data
-    function fetchTaDaDataViaAjax(employeeId, month) {
-        $('#allowanceInput').val('Loading...');
-
-        fetch('/salary/get-tada-data-ajax', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                employee_id: employeeId,
-                month: month
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            calculateNetSalary(data.total_advance || 0, data.total_claim || 0);
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            $('#allowanceInput').val(0);
-            calculateNetSalary(0, 0);
-        });
-    }
-
-    function calculateNetSalary(taDaAdvance = 0, taDaClaim = 0) {
+    function calculateNetSalary() {
         const basicSalary = parseFloat($('#basicSalary').val()) || 0;
         const salaryAdvance = parseFloat($('#advanceInput').val()) || 0;
         const deduction = parseFloat($('#deductionInput').val()) || 0;
 
-        let netSalary = basicSalary - salaryAdvance - deduction;
-        let allowance = 0;
+        const netSalary = basicSalary - salaryAdvance - deduction;
 
-        if (taDaAdvance > 0) {
-            netSalary -= taDaAdvance;
-            allowance -= taDaAdvance;
-        }
-
-        if (taDaClaim > 0) {
-            netSalary += taDaClaim;
-            allowance += taDaClaim;
-        }
-
-        $('#allowanceInput').val(allowance);
+        $('#allowanceInput').val(0);
         $('#netSalary').val(Math.max(0, netSalary).toFixed(2));
     }
 

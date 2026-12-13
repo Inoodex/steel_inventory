@@ -118,6 +118,10 @@
                 </p>
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="{{ route('lots.report.pdf', ['lot_id' => $lot->id]) }}" class="btn btn-outline-danger px-3 py-2 rounded-3 d-inline-flex align-items-center gap-1.5 shadow-sm" target="_blank">
+                    <i class="fe fe-download"></i>
+                    <span>Export PDF</span>
+                </a>
                 <a href="{{ route('lots.index') }}" class="btn btn-outline-secondary px-3 py-2 rounded-3 d-inline-flex align-items-center gap-1.5 shadow-sm">
                     <i class="fe fe-arrow-left"></i>
                     <span>Back to Lots</span>

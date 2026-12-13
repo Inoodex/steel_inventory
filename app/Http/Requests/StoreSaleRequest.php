@@ -16,6 +16,15 @@ class StoreSaleRequest extends FormRequest
         if ($this->input('bank_detail_id') === 'cash' || $this->input('bank_detail_id') === '' || $this->input('payment_method') === 'cash') {
             $this->merge(['bank_detail_id' => null]);
         }
+
+        // Shop POS sales have no Coil Type picker; default their items to 'split'.
+        // Regular yard sales (/sales/create) must choose Coil Type explicitly (see rules).
+        $warehouseId = $this->input('warehouse_id');
+        $quantities = $this->input('qty');
+        if ($warehouseId && is_array($quantities) && !$this->filled('coil_type')
+            && \App\Models\Warehouse::query()->shops()->whereKey($warehouseId)->exists()) {
+            $this->merge(['coil_type' => array_fill(0, count($quantities), 'split')]);
+        }
     }
 
     public function rules(): array
@@ -33,8 +42,8 @@ class StoreSaleRequest extends FormRequest
             'size_type'            => 'nullable|array',
             'custom_size'          => 'required|array',
             'custom_size.*'        => 'required|string|max:255',
-            'coil_type'            => 'nullable|array',
-            'coil_type.*'          => 'nullable|in:full_coil,split',
+            'coil_type'            => 'required|array',
+            'coil_type.*'          => 'required|in:full_coil,split',
             'product'              => 'nullable|array',
             'product.*'            => 'nullable',
             'qty'                  => 'required|array',
@@ -73,6 +82,8 @@ class StoreSaleRequest extends FormRequest
             'phone.required_if'              => 'Phone number is required for new clients.',
             'custom_size.required'           => 'Custom Size / Specs is required for all line items.',
             'custom_size.*.required'         => 'Custom Size / Specs is required for each line item.',
+            'coil_type.required'             => 'Coil Type is required for all line items.',
+            'coil_type.*.required'           => 'Coil Type is required for each line item.',
             'qty.required'                   => 'At least one steel line item with quantity is required.',
             'subTotal.required'              => 'Sub total is required.',
             'grandTotal.required'            => 'Grand total is required.',
@@ -87,6 +98,17 @@ class StoreSaleRequest extends FormRequest
             $coilIds = $this->input('coil_id', []);
             $lotIds = $this->input('lot_id', []);
             $warehouseId = $this->input('warehouse_id');
+
+            // Every line item must carry a Coil Type aligned with its qty index
+            $coilTypes = $this->input('coil_type', []);
+            foreach ($quantities as $index => $qty) {
+                if (empty($coilTypes[$index] ?? null)) {
+                    $validator->errors()->add(
+                        'coil_type.' . $index,
+                        'Coil Type is required for each line item.'
+                    );
+                }
+            }
 
             // Aggregate requested weight per coil and per lot
             $aggregatedPerCoil = [];
